@@ -6,3 +6,7 @@ With this IC, I can have a DC voltage source of up to 300mA, which I think is en
 
 
 ![LNK3206 circuit](https://pbs.twimg.com/media/FvEChMoWAAAy4ci?format=jpg&name=medium)
+
+For the 7-segment display, I think it could work with 5V, while the MCU and OP amps would work at 3.3V.
+
+The idea of ​​this power supply is that the voltmeter continues to work correctly measuring the rms value and frequency even if the voltage from the electric company varies.
