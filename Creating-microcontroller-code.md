@@ -48,7 +48,44 @@ Setting IOL1WAY to ON allows us to block the RPnR registers once for the correct
 
 ![DEVCFG3](https://pbs.twimg.com/media/FxpU6S5XgAAt3Hz?format=png&name=small)
 
+DEVCFG2 and DEVCFG1 are related to the oscillator, so I prefer to use the graphical part of the oscillator to configure it.
 
 
+![DEVCFG2 & DEVCFG1](https://pbs.twimg.com/media/FxpVmW3XwAA-rao?format=png&name=small)
 
+The microcontroller CPU can work at 50MHz, but I have an 8MHz crystal, so the next frequency would be 48MHz.
+
+![System Clock](https://pbs.twimg.com/media/FxpWXmeWcAIZWrr?format=jpg&name=medium)
+
+If you go back to the settings for DEVCFG2 and DEVCFG1, you will see that some bits have changed.
+
+![](https://pbs.twimg.com/media/FxpX3k-XsAAyDgc?format=png&name=small)
+
+**Note that the FNOSC bit of DEVCFG1 is in FRCPLL, this stands for Fast RC PPL, which is a high speed internal RC oscillator, and I don't want to use that oscillator, I want to use the crystal.**
+
+And what I want to use is XT plus frequency multiplier (PLL)
+
+![](https://pbs.twimg.com/media/FxpYy2GXoAEMEQE?format=png&name=900x900)
+
+![FNOSC](https://pbs.twimg.com/media/FxpZN8tWYAAegCg?format=png&name=small)
+
+The IESO bit controls the dual-speed start-up. When the system is powered on, the crystal or oscillator needs some time to stabilize properly. Enabling the dual-speed mode with the IESO bit allows the CPU to use the internal oscillator first and then switch to the main oscillator. In our case, I will not use this functionality, but I must use the timer related to the Power On Reset (POR) until the main oscillator stabilizes.
+
+FPBDIV allows you to define the frequency at which the peripherals will work and is a multiple of the CPU oscillation frequency. We will leave it at a value equal to 1, that is, without division.
+
+FCKSM has 3 sub-options. The FSCM or Fail-Safe Clock Monitor monitors that the main oscillator works correctly. If there is a fault, it can switch to an internal oscillator so that the CPU continues working. I think I will leave the FSCM and oscillator switching disabled. Or maybe I should go for the internal oscillator switching option.
+
+I want to use the watchdog, so I set its overflow to 1024ms, and the window options for that timer, I won't use (set to OFF)
+
+![WDT Configuration](https://pbs.twimg.com/media/FxpbBmfWcAYwCFW?format=png&name=small)
+
+Regarding DEVCFG0, it has five options, the first is called JTAGEN and allows debugging through JTAG, which is an IEEE standard for an access port to test or debug a device. I will use an ICD3 or a SNAP; so this option will be OFF.
+
+The second option allows us to configure which ICSP channel will be used and in this case it is number 2.
+
+Regarding the write protections in the program memory and bootloader, since it is a homemade project and I do not plan to create a remote update, I do not plan to activate those boxes, only the read protection through an external programmer.
+
+The Background debugger, I leave it OFF, it is not something unimportant either, since it is a homemade project, and it is automatically set to ON, if I use the programmer/debugger to debug with the hardware.
+
+![DEVCFG0](https://pbs.twimg.com/media/FxpdFYnXoAAk2ZY?format=png&name=small)
 
