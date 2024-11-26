@@ -89,3 +89,35 @@ The Background debugger, I leave it OFF, it is not something unimportant either,
 
 ![DEVCFG0](https://pbs.twimg.com/media/FxpdFYnXoAAk2ZY?format=png&name=small)
 
+The next step is to configure the microcontroller pins or terminals.
+
+![](https://pbs.twimg.com/media/FxtECYrWcAQsmXr?format=png&name=medium)
+
+I configure each of the terminals according to the desired design.
+
+![](https://pbs.twimg.com/media/FxtG-ntX0AEqjO_?format=png&name=900x900)
+
+In device resources search and add the Core module:
+
+![](https://pbs.twimg.com/media/FxtHXcMXoAAZu1C?format=png&name=small)
+
+Whenever I add this module, it always asks me if I want to use FreeRTOS, but for this simple example, I don't think it's necessary.
+
+![](https://pbs.twimg.com/media/FxtHpKVXsAY7Y-X?format=png&name=small)
+
+With the Core module, I check the box to generate application files, this allows you to create state machine tasks or processes, and I like that way of writing code.
+
+![](https://pbs.twimg.com/media/FxtIBQZWYAEmBTK?format=png&name=small)
+
+I create tasks for each peripheral that I want to control or a particular process that I want to be independent.
+
+For the moment I create two, the first one will be to control the display, and the second one will be the one that performs the process of calculating the rms value.
+
+![](https://pbs.twimg.com/media/FxtImBWXsAA3a2o?format=png&name=small)
+
+Later, I will continue to add other tasks.
+
+I also add the Core Timer to generate asynchronous delays, for any delay in the code. So I go back to the Root group and add that module to have the libraries for that peripheral.
+
+![](https://pbs.twimg.com/media/FxtUB2qXsAIMxzp?format=png&name=small)
+
