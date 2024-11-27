@@ -49,3 +49,63 @@ In this way, I could relieve the calculation load on the microcontroller's CPU.
 So the equation to calculate the RMS value would be like this:
 
 ![](https://pbs.twimg.com/media/GdZV88AXAAADDXd?format=png&name=small)
+
+I started doing some tests with the code and the MPLAB X simulator.
+
+The first thing I did was imagine that I had 100 samples of a perfect sinusoidal signal, with RMS of 120V.
+
+The conditioning circuit changes the 300V input signal to 3.0V which would be 1023 on the ADC, with -300, the signal would be 0.0V and the ADC would also be 0.
+
+If my signal is 120VAC, it means that the peak value would be 169.7056V.
+
+The conditioning circuit with the operational amplifier, gives a gain of 1/200 to the signal and adds a constant of 1.5.
+
+Therefore.
+
+169.7056/200 + 1.5 = 2.3482V
+
+-168.7056/200 + 1.5 = 0.65147V
+
+If the ADC, for 3.0V, is 1023, performing a simple rule of 3.
+
+3.0V---- is equivalent to ---- > 1023
+
+2.3482--- is equivalent to 800.84.81 (801 being an unsigned integer)
+
+0.65147-- is equivalent to 222.1519 (222 for an unsigned number)
+
+I create a vector or array (called arreglo) to store these samples, and I do it in the data structure of the appRMS task:
+
+![](https://pbs.twimg.com/media/FxyXHZZWIAMYyaY?format=png&name=small)
+
+Now, with the help of Excel, I generate the 100 samples of the signal, the formula used is:
+
+**=341*((169.7056/200)*SIN(2*PI()*A3/100)+1.5)**
+
+![](https://pbs.twimg.com/media/FxyXmctWYAM9AR5?format=png&name=small)
+
+I copy and paste all those values ​​for the array in file c, of the task.
+
+![](https://pbs.twimg.com/media/FxyX-YlXoAAoDe9?format=png&name=small)
+
+The code in C would be like this:
+
+`unsigned char i;`
+`float sumatorio1 = 0.0;`
+`float sumatorio2 = 0.0;`
+`for (i = 0; i< 100; i++)`
+`{`
+  `sumatorio1 +=(float)(apprmsData.arreglo[i]*apprmsData.arreglo[i]); // sumatorio(x^2)`
+`}`
+`sumatorio1 = 0.34399*sumatorio1; // m^2* sumatorio1`
+            
+`for (i = 0; i< 100; i++)`
+`{`
+   `sumatorio2 +=(float)(apprmsData.arreglo[i]);`
+`}`
+`sumatorio2 = -351.9062*sumatorio2; //2mc* sumatorio2(x)`
+            
+`sumatorio1 = sumatorio1 + sumatorio2 + 9000000; //9000000 = N-*C^2 `
+`sumatorio1 = sumatorio1/100;`
+`sumatorio1 =  sqrtf(sumatorio1); //square root of everything`
+
