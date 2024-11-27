@@ -90,22 +90,9 @@ I copy and paste all those values ​​for the array in file c, of the task.
 
 The code in C would be like this:
 
-`unsigned char i;`
-`float sumatorio1 = 0.0;`
-`float sumatorio2 = 0.0;`
-`for (i = 0; i< 100; i++)`
-`{`
-  `sumatorio1 +=(float)(apprmsData.arreglo[i]*apprmsData.arreglo[i]); // sumatorio(x^2)`
-`}`
-`sumatorio1 = 0.34399*sumatorio1; // m^2* sumatorio1`
-            
-`for (i = 0; i< 100; i++)`
-`{`
-   `sumatorio2 +=(float)(apprmsData.arreglo[i]);`
-`}`
-`sumatorio2 = -351.9062*sumatorio2; //2mc* sumatorio2(x)`
-            
-`sumatorio1 = sumatorio1 + sumatorio2 + 9000000; //9000000 = N-*C^2 `
-`sumatorio1 = sumatorio1/100;`
-`sumatorio1 =  sqrtf(sumatorio1); //square root of everything`
+![](https://pbs.twimg.com/media/GdZcVkPWcAAV3Ri?format=png&name=900x900)
+
+I ran the simulation, and the code that performs the RMS value calculation seems to work.
+
+![](https://pbs.twimg.com/media/GdZcp1FXUAAxae0?format=png&name=medium)
 
