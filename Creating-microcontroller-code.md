@@ -121,3 +121,12 @@ I also add the Core Timer to generate asynchronous delays, for any delay in the 
 
 ![](https://pbs.twimg.com/media/FxtUB2qXsAIMxzp?format=png&name=small)
 
+To generate the code, I must press the button called 'Generate'
+
+![](https://pbs.twimg.com/media/FxtUbTFXgAchyOt?format=png&name=small)
+
+The code may have something similar.
+
+![](https://pbs.twimg.com/media/FxtU3c0XgAATD2f?format=jpg&name=medium)
+
+_**So far, the fundamental steps to create the project code have been explained. You can close the MCC and if you need to change or add something, you must invoke the MCC again.**_
