@@ -60,7 +60,7 @@ When initializing the task, I set the display pointer and the value for each dig
 
 Empirically from other projects I have determined that the activation frequency of each display can be 1 ms, obviously it would be necessary to test it with the hardware, but I leave it for now.
 
-In the first state of the task that I renamed STATE_INITIAL, I capture the value of the Core Timer, to move on to the next state that I have called SHOWING_DATA.
+In the first state of the task that I renamed STATE_INITIAL, I capture the value of the Core Timer, to move on to the next state that I have called MOSTRANDO_DATOS.
 
 <pre><code>void APPDISPLAY_Tasks ( void )
 {
