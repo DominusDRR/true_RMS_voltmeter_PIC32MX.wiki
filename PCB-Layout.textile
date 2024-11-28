@@ -20,7 +20,7 @@ The schematic of the microcontroller and the 4-digit display
 
 !https://pbs.twimg.com/media/Gdef9quWwAAnBaL?format=png&name=medium!
 
-The schematic of the conditioning circuit. (Note that I changed the 1k and 200k resistors of the subtracting amplifier, for 1M and 200M resistors to give a greater input impedance to the signal that you want to analyze its RMS value.)
+The schematic of the conditioning circuit. (Note that I changed the 1k and 200k resistors of the subtracting amplifier, for 10k and 200M resistors to give a greater input impedance to the signal that you want to analyze its RMS value.)
 
 !https://pbs.twimg.com/media/GdegyViWgAAkTql?format=png&name=900x900!
 
