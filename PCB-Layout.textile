@@ -1,0 +1,26 @@
+The PCB is trying to adapt to these plastic cases
+
+!https://pbs.twimg.com/media/FyB_J9NWYAEfVDZ?format=jpg&name=large!
+
+!https://pbs.twimg.com/media/FyB_QUxWAAMfWan?format=png&name=large!
+
+!https://pbs.twimg.com/media/F0WpPV6XoAEkADr?format=jpg&name=small!
+
+!https://pbs.twimg.com/media/F0WpZTCXgAAwVoQ?format=jpg&name=small!
+
+This is the schematic of the system power supply
+
+!https://pbs.twimg.com/media/F0WryKrWIAA9Eqh?format=png&name=medium!
+
+Regarding the power supply, I placed a rectifier diode before the 5V regulator (D4) to avoid reverse bias when using an external power supply, which I will use when I want to debug the microcontroller firmware:
+
+Additionally, the 1mA load (15k) needed by the 15V power supply was replaced by an LED diode with its limiting resistor (LED1 and R5).
+
+The schematic of the microcontroller and the 4-digit display
+
+!https://pbs.twimg.com/media/Gdef9quWwAAnBaL?format=png&name=medium!
+
+The schematic of the conditioning circuit
+
+https://pbs.twimg.com/media/GdegyViWgAAkTql?format=png&name=900x900
+
