@@ -199,9 +199,9 @@ So the second state of the task would be like this:
     {
         if (appdisplayData.punteroDisplay > 0x00)
         {
-            GPIO_PortSet(GPIO_PORT_B,bitsDigitoDisplay[appdisplayData.punteroDisplay - 0x01]);
+            GPIO_PortSet(GPIO_PORT_B,bitsDigitoDisplay[appdisplayData.punteroDisplay - 0x01]); //Turn off to previous digit
         }
-        else // si appdisplayData.punteroDisplay  es cero, se debe apagar el 4to dígito
+        else //if appdisplayData.punteroDisplay is zero, the 4th digit should be turned off
         {
             GPIO_PortSet(GPIO_PORT_B,bitsDigitoDisplay[0x03]);
         }
@@ -212,7 +212,7 @@ So the second state of the task would be like this:
         {
             appdisplayData.punteroDisplay = 0x00;
         }
-        appdisplayData.retardo = CORETIMER_CounterGet(); // vuelvo a capturar otro valor del Core Timer para otro retardo
+        appdisplayData.retardo = CORETIMER_CounterGet(); // I capture another Core Timer value again for another delay
     }
     break;
 }</code></pre>
