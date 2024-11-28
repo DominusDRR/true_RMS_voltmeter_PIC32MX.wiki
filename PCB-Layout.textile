@@ -22,5 +22,5 @@ The schematic of the microcontroller and the 4-digit display
 
 The schematic of the conditioning circuit
 
-https://pbs.twimg.com/media/GdegyViWgAAkTql?format=png&name=900x900
+!https://pbs.twimg.com/media/GdegyViWgAAkTql?format=png&name=900x900!
 
