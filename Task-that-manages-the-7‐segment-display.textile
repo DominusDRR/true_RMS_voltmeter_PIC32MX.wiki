@@ -60,7 +60,7 @@ When initializing the task, I set the display pointer and the value for each dig
 
 Empirically from other projects I have determined that the activation frequency of each display can be 1 ms, obviously it would be necessary to test it with the hardware, but I leave it for now.
 
-In the first state of the task that I renamed STATE_INITIAL, I capture the value of the Core Timer, to move on to the next state that I have called MOSTRANDO_DATOS.
+In the first state of the task that I renamed ESTADO_INICIAL, I capture the value of the Core Timer, to move on to the next state that I have called MOSTRANDO_DATOS.
 
 <pre><code>void APPDISPLAY_Tasks ( void )
 {
@@ -105,3 +105,51 @@ The constant _1ms is calculated based on the clock cycles counted by the CORE TI
 This timer works at half the system frequency, i.e. 24 MHz, meaning that each cycle is 41.666 ns, so to get 1 ms, it would be 1ms/41.666ns = 24000 or 0x5DC0
 
 <pre><code>#define _1ms 0x5DC0</code></pre>
+
+To access the value you want to display, you must use the array containing the value using the display pointer variable, like this:
+
+<pre><code>appdisplayData.arregloDisplay[appdisplayData.punteroDisplay]</code></pre>
+
+But this value is not suitable to be displayed on the screen, so the array created in flash memory is used, that is:
+
+<pre><code>digitoDisplay[appdisplayData.arregloDisplay[appdisplayData.punteroDisplay]]</code></pre>
+
+To put this value in port B, using the function to write a number to port, using harmony 3 it would be as follows:
+
+<pre><code>GPIO_PortWrite(GPIO_PORT_B, 0x0000FF, (uint32_t) digitoDisplay[appdisplayData.arregloDisplay[appdisplayData.punteroDisplay]]);</code></pre>
+
+And the base of each PNP transistor that controls the display digit must also be activated, which is something I have not considered so far.
+
+By default, in the MCC, pins RB8, RB9, RB12 and RB13 are configured to logic 1 (each display digit off), but I could set them to logic 1 at the start of the task:
+
+<pre><code>void APPDISPLAY_Initialize ( void )
+{
+    /* Place the App state machine in its initial state. */
+    appdisplayData.state = APPDISPLAY_ESTADO_INICIAL;
+ 
+    /* TODO: Initialize your application's state machine and other
+     * parameters.
+     */
+    /*** I turn off each of the digits on the display ***/
+    DISPLAY1_Set();
+    DISPLAY2_Set()
+    DISPLAY3_Set();
+    DISPLAY4_Set();
+    /***********************************************/
+    appdisplayData.punteroDisplay = 0x00; //punteroDisplay points to the first display
+    appdisplayData.arregloDisplay[0x00] = 0x00; //initial value at zero
+    appdisplayData.arregloDisplay[0x01] = 0x00; //initial value at zero
+    appdisplayData.arregloDisplay[0x02] = 0x00; //initial value at zero
+    appdisplayData.arregloDisplay[0x03] = 0x00; //initial value at zero
+}</code></pre>
+
+What I need is to use the same pointer of the display array to select terminals RB8, RB9, RB12 and RB13.
+
+With the following function, I could activate each digit of the display.
+
+<pre><code>GPIO_PortClear(GPIO_PORT_B,bit del puerto);</code></pre>
+
+Then I again write a 4-byte array into flash memory to manipulate the 4 bits.
+
+<pre><code>//                                             bit8   bit9  bi12    bit13
+const unsigned short bitsDigitoDisplay[0x04] = {1<<8, 1<<9, 1<<12, 1<<13};</code></pre>
