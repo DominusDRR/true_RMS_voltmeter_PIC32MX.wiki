@@ -153,3 +153,68 @@ Then I again write a 4-byte array into flash memory to manipulate the 4 bits.
 
 <pre><code>//                                             bit8   bit9  bi12    bit13
 const unsigned short bitsDigitoDisplay[0x04] = {1<<8, 1<<9, 1<<12, 1<<13};</code></pre>
+
+So it would be like this, but it is still incomplete:
+
+<pre><code>case APPDISPLAY_ESTADO_MOSTRANDO_DATOS:
+{
+      if ((CORETIMER_CounterGet() - appdisplayData.retardo) > _1ms) 
+      {
+          GPIO_PortWrite(GPIO_PORT_B, 0x0000FF, (uint32_t) digitoDisplay[appdisplayData.arregloDisplay[appdisplayData.punteroDisplay]]);
+          GPIO_PortClear(GPIO_PORT_B,bitsDigitoDisplay[appdisplayData.punteroDisplay]);
+          appdisplayData.punteroDisplay++;
+      }
+      break;
+}</code></pre>
+
+I need to turn off the display before it is going to be activated:
+
+<pre><code>GPIO_PortSet(GPIO_PORT_B,bitsDigitoDisplay[appdisplayData.punteroDisplay - 0x01]);</code></pre>
+
+but that is not feasible if punteroDisplay is equal to zero, so it would be like this:
+
+<pre><code>if (appdisplayData.punteroDisplay > 0x00)
+ {
+     GPIO_PortSet(GPIO_PORT_B,bitsDigitoDisplay[appdisplayData.punteroDisplay - 0x01]);
+ }
+ else // si appdisplayData.punteroDisplay  es cero, se debe apagar el 4to dígito
+ {
+      GPIO_PortSet(GPIO_PORT_B,bitsDigitoDisplay[0x03]);
+ }</code></pre>
+
+It is also necessary to verify that when incrementing the pointer, it should not exceed 3:
+
+<pre><code>if (appdisplayData.punteroDisplay > 0x03)
+{
+   appdisplayData.punteroDisplay = 0x00;
+}</code></pre>
+
+After all this, the task must again capture a value from the CORE TIMER, to generate another delay.
+
+So the second state of the task would be like this:
+
+<pre><code>case APPDISPLAY_ESTADO_MOSTRANDO_DATOS:
+{
+    if ((CORETIMER_CounterGet() - appdisplayData.retardo) > _1ms) 
+    {
+        if (appdisplayData.punteroDisplay > 0x00)
+        {
+            GPIO_PortSet(GPIO_PORT_B,bitsDigitoDisplay[appdisplayData.punteroDisplay - 0x01]);
+        }
+        else // si appdisplayData.punteroDisplay  es cero, se debe apagar el 4to dígito
+        {
+            GPIO_PortSet(GPIO_PORT_B,bitsDigitoDisplay[0x03]);
+        }
+        GPIO_PortWrite(GPIO_PORT_B, 0x0000FF, (uint32_t) digitoDisplay[appdisplayData.arregloDisplay[appdisplayData.punteroDisplay]]);
+        GPIO_PortClear(GPIO_PORT_B,bitsDigitoDisplay[appdisplayData.punteroDisplay]);
+        appdisplayData.punteroDisplay++;
+        if (appdisplayData.punteroDisplay > 0x03)
+        {
+            appdisplayData.punteroDisplay = 0x00;
+        }
+        appdisplayData.retardo = CORETIMER_CounterGet(); // vuelvo a capturar otro valor del Core Timer para otro retardo
+    }
+    break;
+}</code></pre>
+
+This task would be working independently, any value that you want to show on the display must be done from another task or process by modifying the values ​​of the appdisplayData.arregloDisplay array
