@@ -1,0 +1,36 @@
+The first basic conceptual idea is that the square signal that would be generated synchronized with the 60Hz network would be useful to start and stop the acquisition of data or samples from the ADC.
+
+The start and stop would be by the rising or positive edge of said signal, as follows:
+
+!https://pbs.twimg.com/media/GdkeeGaXwAAaobM?format=jpg&name=large!
+
+The problem is that I don't know how many machine cycles it takes to calculate the RMS value (it could be measured), as you can see in the image above, once the data acquisition is finished, the CPU would concentrate on performing that calculation.
+
+I don't think it would take a long time, but nevertheless, it would have to wait for the next cycle of the sinusoidal signal to perform a new data acquisition, I don't think it would affect the accuracy of the calculation, but I don't like the idea of ​​wasting time doing that process.
+
+The second option is to always be acquiring the data from the ADC.
+
+This would imply using two buffers or arrays to store the information.
+
+In the first cycle, it would save in the first array, then the task that calculates the RMS would perform its calculations with that array, but in that same cycle, the ADC information would be saved in the second array.
+
+Then at the end of the second cycle, the RMS would be calculated with the second array, and the information would be stored in the first one, something like this image:
+
+!https://pbs.twimg.com/media/GdkfjiVWgAAzLN0?format=jpg&name=large!
+
+So far, the idea that information is always being acquired from the sinusoidal signal seems to work, however, it is possible that the RMS calculation operations are atomic instructions, that is, they cannot be divided into more subfunctions, and executing them takes some time, so that, for example, if you are waiting for the data acquisition time, that time is longer, because some part of the RMS calculation is not finished.
+
+The acquisition time is 1 us, the conversion time is approximately 14 us, and between each sample, you must wait 100 us:
+
+!https://pbs.twimg.com/media/Gdkgab8WkAAcyQJ?format=png&name=large!
+
+
+I was thinking about using polled mode, meaning I wait for a flag to finish, to know if the ADC conversion is ready. But as I mentioned, the CPU could be running an RMS calculation process, and until it finishes and checks that ADC flag again, the time will be longer, and possibly generate some precision error.
+
+Also, I use asynchronous delays, which are not precise, and are used for tasks that are not so critical, for example, in the displays, each one shows information at a rate of 1000 us (1ms), but if for some moment it were 1015 us, for example, the user will not notice that.
+
+So I am forced to use interrupts, both, for the completion of the ADC conversion and for the generation of 100 us.
+
+In that way, I think the latency produced by the RMS calculation process would be improved.
+
+
