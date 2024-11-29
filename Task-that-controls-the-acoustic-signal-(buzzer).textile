@@ -70,3 +70,66 @@ Obviously, for this microcontroller, which works at another frequency, I must re
 #define CD      22551   //      2217
 #define E7      18960   //      2637
 #define g7      15943   //      3136</code></pre>
+
+According to the above definitions, the minimum frequency is 261 Hz and the maximum is 3136 Hz, this would imply a maximum period of the PWM signal of 3.831 ms and a minimum of 318.88 microseconds respectively.
+
+Therefore, the PWM period should be greater than those 3.8 ms, for example the period could be 7 ms.
+
+Playing with the parameters of timer 3, with a scaling of 8, that is, with 6 Mhz, and with PR3 equal to 42000, you would get 7 ms.
+
+(42000/6MHz = 7 ms)
+
+!https://pbs.twimg.com/media/F6VNXx-X0AEAqPA?format=png&name=900x900!
+
+Now, if we want a period of 318.88 us, PR3 = f* T = 6MHz * 318.88 us = 1913.26, which is a value that PR3 can have.
+
+The equation to calculate the period of the PWM signal is:
+
+!https://pbs.twimg.com/media/F6VPfBHXYAEj5ns?format=png&name=900x900!
+
+Where TPB is the clock frequency period of the peripheral bus, i.e. 1/48MHz.
+
+TMR Prescaler Value is the pre-scaling value which is 8, i.e. TPB * TMR Prescaler Value = 1/6MHz.
+
+With this I made a table in Excel to get the PR2 values ​​for each audio frequency:
+
+
+!https://pbs.twimg.com/media/F6VTtUUWgAEwv8v?format=png&name=900x900!
+
+And I paste it into the header file of the appbuzzer task: (obviously without decimals)
+
+!https://pbs.twimg.com/media/F6VbVSeXAAA9bYI?format=png&name=900x900!
+
+A song is defined as a series of musical notes, and each note has a duration.
+
+So I create a data structure as follows:
+
+<pre><code>typedef struct
+{
+    unsigned int FrecuenciaNota; //frequency of the musical note
+    unsigned int Tiempo;         //Time that a musical note lasts
+}NotasMusicales;</code></pre>
+
+Where NoteFrequency is the value of the timer's PR, and Time is the duration of the musical note, so I create an array with 12 musical notes like this:
+
+<pre><code>NotasMusicales      Musica[0x0C];</code></pre>
+
+I create this in the C file of the buzzer task.
+
+!https://pbs.twimg.com/media/F6VZATnWsAAHvIm?format=png&name=900x900!
+
+In the initial state of the task, what I do is initialize the 'music' array with the PR3 and delay values ​​to generate the initial music.
+
+!https://pbs.twimg.com/media/F6VbupbWMAAJcRr?format=png&name=small!
+
+Remember that 1 ms is given by:
+
+<pre><code>#define _1ms 0x5DC0</code></pre>
+
+Also, in the initial state of the task (which I renamed) I disable everything related to the PWM configuration, otherwise it is possible that the buzzer makes sounds before the task starts to execute, and I start timer 3:
+
+!https://pbs.twimg.com/media/F6VdxIJW8AElk-5?format=png&name=900x900!
+
+I need a pointer to obtain each value of the array called Music, which will be part of the task data structure:
+
+!https://pbs.twimg.com/media/F6VewvSXEAEhtWs?format=png&name=360x360!
