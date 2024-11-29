@@ -32,3 +32,41 @@ So, the value to compare is not important, but as a clock source, I select timer
 And I create a task with the name appBuzzer that will be dedicated to generating the initial music and warning tones:
 
 !https://pbs.twimg.com/media/F6UkPu8WQAIQ_Gp?format=png&name=small!
+
+I have a project with a PIC32MZ microcontroller, with these definitions for each musical note, where each of them has the necessary frequency as a comment. For example, the musical note c_ corresponds to 261Hz, and the value to load in the PRy is 191570 to generate that frequency.
+
+Obviously, for this microcontroller, which works at another frequency, I must recalculate those values.
+
+<pre><code>#define mute 0
+#define c_      191570 //       261 Hz underscore _ was used because there were conflicts with aws definitions or with freertos
+#define d_      170067 //       294
+#define e_      151974 //       329
+#define f       143265 //       349
+#define g       127876 //       391
+#define gS      120481 //       415
+#define a       113635 //       440
+#define aS      112359 //       445
+#define b       107295 //       466
+#define cH      95601  //       523
+#define cSH     90252  //       554
+#define dH      85178  //       587
+#define dSH     80385  //       622
+#define eH      75872  //       659
+#define fH      71632  //       698
+#define fSH     67567  //       740
+#define gH      63775  //       784
+#define gSH     60240  //       830
+#define aH      56817  //       880
+                
+#define cHH     23888   //      2093
+#define AB      26823   //      1864
+#define F6      35816   //      1396
+#define d7      21285   //      2349
+#define DE      20087   //      2489
+#define f7      17901   //      2793
+#define FG      16890   //      2960
+#define GA      15050   //      3322
+#define ABx     13407   //      3729
+#define CD      22551   //      2217
+#define E7      18960   //      2637
+#define g7      15943   //      3136</code></pre>
