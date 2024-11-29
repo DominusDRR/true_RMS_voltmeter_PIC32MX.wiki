@@ -29,6 +29,44 @@ I was thinking about using polled mode, meaning I wait for a flag to finish, to 
 
 Also, I use asynchronous delays, which are not precise, and are used for tasks that are not so critical, for example, in the displays, each one shows information at a rate of 1000 us (1ms), but if for some moment it were 1015 us, for example, the user will not notice that.
 
+Regarding the operation of the microcontroller's ADC.
+
+The ADC has a 16-word buffer that I thought would be useful for acquiring 16 samples automatically.
+
+!https://pbs.twimg.com/media/Fx33TKqX0AECtuF?format=jpg&name=medium!
+
+Now, the signal you want to sample with the ADC is approximately 60 Hz or a period of 16.667 ms.
+
+The sampling must be much less than that time, for example if it were 100 times smaller, it would be 166.667 us, so you could choose a sampling rate of 100 us or 10 ksps.
+
+Here you have to consider the acquisition time and the conversion time.
+
+!https://pbs.twimg.com/media/Fx34c8VWABYoVNj?format=jpg&name=medium!
+
+According to the ADC converter section manual, the signal acquisition time is given by the ADCS bits of the ADCON3 register
+
+!https://pbs.twimg.com/media/Fx35F46WAA0dmWg?format=png&name=small!
+
+The minimum time must be greater than 83.33 ns.
+
+!https://pbs.twimg.com/media/Fx35dIjWAAgdjUi?format=png&name=900x900!
+
+And in my case TpB is 1/48MHz.
+
+!https://pbs.twimg.com/media/Fx35q0HWABEqYiG?format=png&name=small!
+
+Looking for a correct value for the ADCS bits, I can say that 1 us acquisition time can be achieved:
+
+!https://pbs.twimg.com/media/Fx36IG1WAAc0Qha?format=png&name=small!
+
+According to the manual, the conversion time is 12 times TAD, plus 1 or 2 additional TADs, therefore the conversion time would be approximately 14 us
+
+!https://pbs.twimg.com/media/Fx3824bXoAMG3G7?format=jpg&name=large!
+
+That is, the sampling would be at a rate of 15 us or 66.67 ksps.
+
+This would allow for more samples, i.e. a more precise calculation, or perhaps use a delay to wait for the 100 us.
+
 So I am forced to use interrupts, both, for the completion of the ADC conversion and for the generation of 100 us.
 
 In that way, I think the latency produced by the RMS calculation process would be improved.
