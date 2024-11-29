@@ -1,0 +1,34 @@
+I have decided to use the buzzer to make a tune or music when the device is powered.
+
+I have worked with the output comparator module before, doing exactly what I have described, and it works with a 16 or 32 bit timer to perform the comparison:
+
+!https://pbs.twimg.com/media/F6VNXx-X0AEAqPA?format=png&name=900x900!
+
+In the MCC graphic area, I made a new group called buzzer:
+
+!https://pbs.twimg.com/media/F6UfdJXWoAAeC1i?format=png&name=900x900!
+
+Inside which I have placed the OCMP1 module, which corresponds to the OC1 output:
+
+!https://pbs.twimg.com/media/F6Uf5wEWYAEM8Mk?format=png&name=medium!
+
+The features of the buzzer are as follows:
+
+!https://pbs.twimg.com/media/F6UgyDrWUAAqdls?format=png&name=900x900!
+
+There are several examples on the Internet of how to generate music with a PWM signal
+
+The frequency of musical notes is in the approximate range from 200 Hz to 3000 Hz.
+
+Therefore, to modify the PWM frequency, it is necessary to modify the PRy register of the associated timer:
+
+!https://pbs.twimg.com/media/F6UiOxmWIAQ-9UZ?format=png&name=900x900!
+
+So, the value to compare is not important, but as a clock source, I select timer 3, so as not to interfere with the one that will be used with the square signal capture module synchronized with the sine wave:
+
+
+!https://pbs.twimg.com/media/F6UkCKNXwAATzwS?format=png&name=900x900!
+
+And I create a task with the name appBuzzer that will be dedicated to generating the initial music and warning tones:
+
+!https://pbs.twimg.com/media/F6UkPu8WQAIQ_Gp?format=png&name=small!
