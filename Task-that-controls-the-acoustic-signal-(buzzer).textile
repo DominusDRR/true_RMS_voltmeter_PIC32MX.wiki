@@ -133,3 +133,72 @@ Also, in the initial state of the task (which I renamed) I disable everything re
 I need a pointer to obtain each value of the array called Music, which will be part of the task data structure:
 
 !https://pbs.twimg.com/media/F6VewvSXEAEhtWs?format=png&name=360x360!
+
+And I initialize it in the C code of the task:
+
+!https://pbs.twimg.com/media/F6VfUGFWkAEIyZy?format=png&name=900x900!
+
+Also, I need a variable to generate asynchronous (non-blocking) delays, and I write it in the data structure:
+
+!https://pbs.twimg.com/media/F6VrpvRWwAAT760?format=webp&name=small!
+
+To change the value of PR3, I create a function like this:
+
+<pre><code>void actualizarFrecuenciaPWM(unsigned int frecuencia)
+{
+    TMR3_PeriodSet(frecuencia); //is similar to, PR3 = frecuencia (frequency);
+    OCMP1_CompareSecondaryValueSet(frecuencia >> 1); // pulse width at 50%
+}</code></pre>
+
+Where I also try to make the PWM duty ratio % when writing to the OC1RS register, half the value of PR3.
+
+At task initialization, I capture a value from the Core Timer, and generate the first note with the PWM using the actualizarFrecuenciaPWM function.
+
+!https://pbs.twimg.com/media/F6Vs00cW8AAQnTX?format=png&name=medium!
+
+In the initial state, I wait for the duration of each note using an asynchronous delay like this:
+
+!https://pbs.twimg.com/media/F6Vt_u2XoAAgZ9K?format=jpg&name=medium!
+
+When the delay has finished, the following is done:
+
+A new core timer value is captured for the next delay.
+
+I increment the pointer of the array called Music by 1.
+
+If the pointer is still within the size of the music array, I check if the next note is mute, if so, I turn off the PWM to generate a silence.
+
+If it is not mute, I update the value of PR3 with the value of the next note.
+
+If the pointer is larger than the size of the array, the melody has finished, I turn off the PWM and jump to a state called sleep, where the task will wait until it wants to generate an acoustic signal.
+
+That acoustic signal will be generated in a new state, but that will be later, for now I just want to create this part of the code.
+
+Download the new code to the hardware and this is the result
+
+"Test sound 1":https://pbs.twimg.com/media/F6VzQ28WgAA2cRf?format=png&name=medium!
+
+You can see that there is an unwanted tone before the melody starts.
+
+I was assuming that some code is executed before initializing the task where I disable the PWM, I tried several things, for example setting the value to compare to 1 so that the initial pulse width is small, so that it does not generate that noise, like this:
+
+!https://pbs.twimg.com/media/F6ZNqNZWQAA63Fa?format=png&name=medium!
+
+I also tried with a value equal to zero, but the result was the same.
+
+I looked for where the PWM is initialized or activated, thinking that the generated code activated it ahead of time, but that is not the case. Where the PWM is activated is where I wrote OCMP1_Enable.
+
+!https://pbs.twimg.com/media/F6ZOJXYXgAA-O3X?format=png&name=360x360!
+
+So I came up with the idea of ​​writing a note of silence, in the initial code, this implies that the Musica array is now 13 elements:
+
+https://pbs.twimg.com/media/F6ZPL-BXwAACETz?format=png&name=large
+
+By doing this, the melody sounded as it should.
+
+"Test 2":https://www.youtube.com/watch?v=JiKf7lXYXPU
+
+
+
+
+
