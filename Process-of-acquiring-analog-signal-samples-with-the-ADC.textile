@@ -175,6 +175,43 @@ In the TMR2 module, it is configured to 32 bits, and it is indicated that the en
 
 !https://pbs.twimg.com/media/F6uTwTRXsAALP56?format=png&name=medium!
 
+I was initially thinking of using the capture module to measure the frequency of the AC signal, it also has an external interruption:
+
+!https://pbs.twimg.com/media/F6zSRRFWoAA0Ox0?format=png&name=small!
+
+In theory, only one of the two options could be used, but using the System module, you could enable that interrupt:
+
+!https://pbs.twimg.com/media/F6zSxJaWIAA6Cow?format=png&name=small!
+
+Then I create a new group, called adquisicion:
+
+Within this new group, I add the ADC module, which has the following configurations.
+
+- The interrupt is enabled
+- The clock source is from the 48 MHz peripheral bus.
+- The clock divider is 23, to get 1000 ns (1 us) of acquisition time, as I mentioned at the beginning.
+- The voltage reference is VREF+ and AVSS (GND) where VERF + will be 3.0V
+- Channel 0 of the ADC will be connected to the analog input AN1.
+- The result of the conversion will be a 32-bit integer number
+
+!https://pbs.twimg.com/media/F6zTXZLXgAANRCM?format=png&name=medium!
+
+I also add timer 4, in 16-bit mode to generate 100 us:
+
+!https://pbs.twimg.com/media/F6zUilKXIAAKRqj?format=png&name=900x900!
+
+Using the Core module, I create a new task called appSampling, which will be in charge of initializing the enabling of the external interrupt, and this in turn will enable the ADC and TMR4 interrupts at the same time:
+!https://pbs.twimg.com/media/F6zUyWHXUAAxsYy?format=png&name=medium!
+
+
+
+
+
+
+
+
+
+
 
 
 
