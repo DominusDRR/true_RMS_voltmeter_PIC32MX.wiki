@@ -71,4 +71,105 @@ So I am forced to use interrupts, both, for the completion of the ADC conversion
 
 In that way, I think the latency produced by the RMS calculation process would be improved.
 
+For the ADC converter interrupt, I take the MHCP example called adc_interrupt_pic32mx470_curiosity
+
+And the example is as follows:
+
+<pre><code>void ADC_ResultHandler(uintptr_t context)
+{
+    /* Read the ADC result */
+    adc_count = ADC_ResultGet(ADC_RESULT_BUFFER_0);
+    result_ready = true;
+}
+ 
+ 
+int main ( void )
+{
+    /* Initialize all modules */
+    SYS_Initialize ( NULL );
+    ADC_CallbackRegister(ADC_ResultHandler, (uintptr_t)NULL);
+ 
+    printf("\n\r---------------------------------------------------------");
+    printf("\n\r                    ADC Demo                 ");
+    printf("\n\r---------------------------------------------------------\n\r");
+ 
+    /* Start ADC conversion */
+    ADC_ConversionStart();
+ 
+ 
+    while (1)
+    {
+        /* Maintain state machines of all polled MPLAB Harmony modules. */
+        SYS_Tasks ( );
+ 
+        /* Auto sampling mode is used, so no code is needed to start sampling */
+ 
+        /* Wait till ADC conversion result is available */
+        if(result_ready == true)
+        {
+            result_ready = false;
+            input_voltage = (float)adc_count * ADC_VREF / ADC_MAX_COUNT;
+            printf("ADC Count = 0x%03x, ADC Input Voltage = %d.%02d V \r", adc_count, (int)input_voltage, (int)((input_voltage - (int)input_voltage)*100.0));
+ 
+            /* Start ADC conversion */
+            ADC_ConversionStart();
+        }
+    }
+ 
+    /* Execution should not come here during normal operation */
+ 
+    return ( EXIT_FAILURE );
+}</code></pre>
+
+It can be assigned or registered with the ADC_CallbackRegister function, which is the function that will handle the interruption at the end of the ADC conversion.
+
+This function is called ADC_ResultHandler, where it obtains the value of the conversion and saves it in the variable adc_count
+
+The configuration of this peripheral, with the graphic area of ​​the MCC is as shown:
+
+
+!https://pbs.twimg.com/media/F6uQJTSWoAAk-qI?format=png&name=large!
+
+Regarding the interruption by a timer, the example that I am going to take as a reference is called tmr_timer_mode_pic32mx_12_sk
+
+<pre><code>/* This function is called after period matches in Timer 3 (32-bit timer) */
+void TIMER2_InterruptSvcRoutine(uint32_t status, uintptr_t context)
+{
+    /* Toggle LED */
+    LED1_Toggle();
+}
+// *****************************************************************************
+// *****************************************************************************
+// Section: Main Entry Point
+// *****************************************************************************
+// *****************************************************************************
+ 
+int main ( void )
+{
+    /* Initialize all modules */
+    SYS_Initialize ( NULL );
+    
+    TMR2_CallbackRegister(TIMER2_InterruptSvcRoutine, (uintptr_t) NULL);
+    TMR2_Start();
+ 
+    while ( true )
+    {
+        /* Maintain state machines of all polled MPLAB Harmony modules. */
+        SYS_Tasks ( );
+    }
+ 
+    /* Execution should not come here during normal operation */
+ 
+    return ( EXIT_FAILURE );
+}</code></pre>
+
+The function that registers the one that is called when the interruption occurs is called TMR2_CallbackRegister and is on line 18.
+
+And the TIMER2_InterruptSvcRoutine function only toggles the logical state of an LED.
+
+This example uses timer 2 in 32-bit mode, which means that timer 3 works together to achieve that bit width.
+
+
+
+
 
