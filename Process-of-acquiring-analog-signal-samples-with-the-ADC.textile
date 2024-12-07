@@ -203,6 +203,103 @@ I also add timer 4, in 16-bit mode to generate 100 us:
 Using the Core module, I create a new task called appSampling, which will be in charge of initializing the enabling of the external interrupt, and this in turn will enable the ADC and TMR4 interrupts at the same time:
 !https://pbs.twimg.com/media/F6zUyWHXUAAxsYy?format=png&name=medium!
 
+I have a structure where I have an array that will be the buffer that stores the data acquired by the ADC and an 8-bit variable that is a pointer to that array:
+
+<pre><code>typedef struct
+{
+    unsigned short  bufferADC[256]; // stores each sample acquired by the ADC
+    unsigned char   muestra;        // points to each of the ADC buffer elements
+}EstructuraADC;</code></pre>
+
+While the task data structure is like this:
+
+<pre><code>typedef struct
+{
+    /* The application's current state */
+    APPSAMPLING_STATES state;
+    /* TODO: Define any additional data used by the application. */
+    EstructuraADC   estructuraADC[0x02]; //There are two that alternate, one acquires and with the other the RMS is calculated.
+    unsigned char   punteroABuffer; // Points to punteroABuffer, i.e. it is 0 or 1
+    bool    periodoCompleto; //Reports that one period of the AC signal has been completed
+    uint32_t captura[0x02]; //Captures the value to measure the period of the AC signal.
+    unsigned char indiceCaptura; // Points to captura, i.e. it is 0 or 1
+} APPSAMPLING_DATA;
+</code></pre>
+
+The start of the task is as shown in the following code snippet:
+
+<pre><code>void APPSAMPLING_Initialize ( void )
+{
+    /* Place the App state machine in its initial state. */
+    appsamplingData.state = APPSAMPLING_ESTADO_INICIAL;
+    /* TODO: Initialize your application's state machine and other
+     * parameters.
+     */
+    appsamplingData.punteroABuffer  = 0x01; //I point to the second buffer, so that with INT2, it starts at 0 (First buffer)
+    appsamplingData.estructuraADC[0x00].muestra = 0x00; // muestra (sample) buffer 0 initialized
+    appsamplingData.estructuraADC[0x01].muestra = 0x00; // muestra (sample) buffer 1 initialized
+    
+    appsamplingData.periodoCompleto = false;
+}</code></pre>
+
+The task is basically just two states:
+
+<pre><code>void APPSAMPLING_Tasks ( void )
+{
+    /* Check the application's current state. */
+    switch ( appsamplingData.state )
+    {
+        /* Application's initial state. */
+        case APPSAMPLING_ESTADO_INICIAL:
+        {
+            if (apppulsadorData.medirFrecuencia) // apppulsadorData.medirFrecuencia is variable of the task that manages the push button
+            {
+                /** I disable everything related to the calculation of the RMS value **/
+                EVIC_ExternalInterruptDisable(EXTERNAL_INT_2);  //I stop the interrupt by external interruption
+                EVIC_SourceStatusClear(INT_SOURCE_EXTERNAL_2);  //clear flag due to external interruption
+                TMR4_Stop();                                    //I stop timer 4
+                TMR4_InterruptDisable();                        //I disable timer interrupt 4
+                EVIC_SourceStatusClear(INT_SOURCE_TIMER_4);     //clear tmr4 interrupt flag
+                ADC_Disable();                                  //I disable the ADC module
+                EVIC_SourceStatusClear(INT_SOURCE_ADC);         //clear the flag due to ADC interruption
+                /*************************************************/
+                ICAP1_Enable();//I enable the capture module
+                TMR2_Start(); //I start tmr2
+                ICAP1_CallbackRegister(ManejarInterrupcionModuloCaptura, (uintptr_t)NULL);//The ManejarInterrupcionModuloCaptura function will be called by the capture module interrupt
+                appsamplingData.captura[0x00] = 0x0000;//
+                appsamplingData.captura[0x01] = 0x0000;//
+                appsamplingData.indiceCaptura = 0x00;//
+            }
+            else
+            {
+                /** I disable everything related to the calculation of the signal period **/
+                ICAP1_Disable(); //I disable the capture module
+                TMR2_Stop();// Stop timer 2
+                EVIC_SourceStatusClear(INT_SOURCE_INPUT_CAPTURE_1); // clear capture module flag.
+                /*************************************************/
+                TMR4_Stop();
+                TMR4_CallbackRegister(ManejarInterrupcionTMR4, (uintptr_t) NULL);//register function invoked by TMR4 interrupt
+                ADC_CallbackRegister(ManejarInterrupcionADC, (uintptr_t)NULL); // register function invoked by ADC interrupt
+                EVIC_ExternalInterruptCallbackRegister(EXTERNAL_INT_2, &ManejarInterrupcionExterna, (uintptr_t)NULL); //Register the function that is called by the external interrupt
+                EVIC_ExternalInterruptEnable(EXTERNAL_INT_2); // I enable external interrupt 2
+                
+                TMR4_InterruptEnable();//I enable TMR4 interrupt
+                ADC_Enable(); //I enable ADC
+            }
+            appsamplingData.state = APPSAMPLING_ESTADO_REPOSO; //Task goes to sleep, change with push button
+            break;
+        }
+
+        case APPSAMPLING_ESTADO_REPOSO: break;
+        /* TODO: implement your application state machine.*/
+        /* The default state should never be executed. */
+        default: break; /* TODO: Handle error in application's state machine. */
+    }
+}</code></pre>
+
+
+
+
 
 
 
