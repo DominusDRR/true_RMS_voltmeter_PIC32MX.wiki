@@ -297,6 +297,77 @@ The task is basically just two states:
     }
 }</code></pre>
 
+As you can see, when the voltmeter option is selected, the external interruption is enabled, by positive edge.
+
+This interruption occurs at the beginning of each period of the sinusoidal signal, and the function that is invoked in this interruption is ManejarInterrupcionExterna.
+
+<pre><code>void ManejarInterrupcionExterna (EXTERNAL_INT_PIN pin, uintptr_t context)
+{
+    /** Cambio de buffer **/
+    appsamplingData.punteroABuffer++;   // void ManejarInterrupcionExterna (EXTERNAL_INT_PIN pin, uintptr_t context)
+{
+    appsamplingData.punteroABuffer++;   // points to the next buffer, one is for acquisition, and the other is for rms calculation.
+    if (appsamplingData.punteroABuffer > 0x01)
+    {
+        appsamplingData.punteroABuffer = 0x00; //Return to buffer 0
+    }
+    else
+    {
+        appsamplingData.periodoCompleto = true;//Indicates that a period has been completed, obviously the first time the buffer will have all its bytes at zero.
+    }
+    appsamplingData.estructuraADC[appsamplingData.punteroABuffer].muestra = 0x00; //clear buffer pointer (sample)
+    TMR4_Stop();                        // Stop TMR4:
+    TMR4 = 0x0000;                      // Clear/reset the count
+    ADC_ConversionStart();              // Start the conversion
+    TMR4_Start();                       // start timer 4
+}
+}</code></pre>
+
+Once timer 4 starts running, it will generate an interrupt every 100 us, and the function that is called at each interrupt is ManejarInterrupcionTMR4.
+
+<pre><code>void ManejarInterrupcionTMR4(uint32_t status, uintptr_t context)
+{
+    ADC_ConversionStart();  //start the ADC conversion again, at 100 us
+}</code></pre>
+
+When the ADC conversion completes, it also generates an interrupt, which in turn invokes the function:
+
+<pre><code>void ManejarInterrupcionADC(uintptr_t context)
+{
+    appsamplingData.estructuraADC[appsamplingData.punteroABuffer].bufferADC[appsamplingData.estructuraADC[appsamplingData.punteroABuffer].muestra] = ADC_ResultGet(ADC_RESULT_BUFFER_0);
+    
+    AD1CON1bits.ADON = 0;  // turn off ADC
+    IFS0bits.AD1IF = 0;    // clear the interrupt flag
+    /***********************/
+    appsamplingData.estructuraADC[appsamplingData.punteroABuffer].muestra++;
+    //IFS0CLR = _IFS0_AD1IF_MASK; //MCHP's alleged solution
+}</code></pre>
+
+*Here I have to explain that there was a bug with the ADC, despite being configured to generate a single conversion, the end of conversion interrupt was generated twice.
+Searching the forum, I found someone who suggested turning off the ADC and turning it back on, it is a cumbersome solution, but it works.
+MCHP, in an open ticket, claims that writing IFS0CLR = _IFS0_AD1IF_MASK should clear the interrupt flag, since that was the reason that two interrupts were produced, but I have not tested it.*
+
+In the frequency meter mode, however, the module that works with timer 2 captures the value of said timer at the beginning of each period of the sinusoidal signal.
+
+With these two captures, a value is obtained that is the result of the difference of these two values, which corresponds to the measured time.
+
+And the value in Hertz of said value is obtained, to send it to the 4-digit display.
+
+
+<pre><code>void ManejarInterrupcionModuloCaptura(uintptr_t context)
+{
+    appsamplingData.captura[appsamplingData.indiceCaptura++] = ICAP1_CaptureBufferRead();
+    if (appsamplingData.indiceCaptura > 0x01)
+    {
+        float diferencia = (float)(appsamplingData.captura[0x01]) -  (float)(appsamplingData.captura[0x00]);
+        if (diferencia > 0.00)
+        {
+            rmsDisplay(750000.000/diferencia);
+        }
+        appsamplingData.indiceCaptura = 0x00;
+    }
+}</code></pre>
+
 
 
 
