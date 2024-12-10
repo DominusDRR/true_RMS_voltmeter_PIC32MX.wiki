@@ -219,4 +219,52 @@ So the second state of the task would be like this:
     break;
 }</code></pre>
 
-This task would be working independently, any value that you want to show on the display must be done from another task or process by modifying the values ​​of the appdisplayData.arregloDisplay array
+This task would be working independently, any value that you want to show on the display must be done from another task or process by modifying the values ​​of the appdisplayData.arregloDisplay array.
+
+/////////////////////////////////////////////////////////////////////////
+
+To display the RMS value (or the frequency value) on the display, a function called rmsDisplay was created.
+
+The function first obtains its integer and decimal parts, since the parameter it needs is of the float type.
+
+The function evaluates whether the value to be displayed is greater than 99, that is, from then on, if it is greater than 9 and less than or equal to 99, and from 0 to 9.
+
+For the first case, the integer value is placed in the first 3 digits, the second being the one with the decimal point and the fourth, showing the decimal part.
+
+For the second case, the integer part is shown in the first two digits, the third has the decimal point, and the third and fourth show the decimal part.
+
+For the last case, only the first digit shows the integer part.
+
+<pre><code>oid rmsDisplay(float valorRMS)
+{
+    analizarNivelVoltaje(valorRMS);
+    int parteEntera = (int)floorf(valorRMS);
+    float parteDecimal = (float)(valorRMS - parteEntera);
+    if (parteEntera > 99)
+    {
+        appdisplayData.arregloDisplay[0x03] = (unsigned char)floorf(parteDecimal *10); 
+        appdisplayData.arregloDisplay[0x02] = 10 + (unsigned char)(parteEntera%10); // sumo diez para activar el punto decimal
+        appdisplayData.arregloDisplay[0x01] = (unsigned char)((parteEntera/10)%10); 
+        appdisplayData.arregloDisplay[0x00] = (unsigned char)(parteEntera/100);
+    }
+    else if (parteEntera > 9)
+    {
+        int decimalDosDigitos = (int)floorf(parteDecimal *100); 
+        
+        appdisplayData.arregloDisplay[0x03] = (unsigned char)(decimalDosDigitos%10);
+        appdisplayData.arregloDisplay[0x02] = (unsigned char)(decimalDosDigitos/10); 
+        
+        appdisplayData.arregloDisplay[0x01] = 10 +(unsigned char)(parteEntera%10); // sumo diez para activar el punto decimal
+        appdisplayData.arregloDisplay[0x00] = (unsigned char)(parteEntera/10);
+    }
+    else
+    {
+        int decimalTresDigitos = (int)floorf(parteDecimal *1000); 
+        
+        appdisplayData.arregloDisplay[0x03] = (unsigned char)(decimalTresDigitos%10); 
+        appdisplayData.arregloDisplay[0x02] = (unsigned char)((decimalTresDigitos/10)%10); 
+        appdisplayData.arregloDisplay[0x01] = (unsigned char)(decimalTresDigitos/100); // obtengo centena
+        
+        appdisplayData.arregloDisplay[0x00] = (unsigned char)(parteEntera);
+    }
+}</code></pre>
