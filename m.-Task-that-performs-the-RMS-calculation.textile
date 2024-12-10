@@ -46,16 +46,36 @@ In the initial state, if the working mode is frequency meter, the task goes to s
 In the first state, we wait for a period of the AC signal to have been sampled, if so, we initialize the variables, select the buffer that will calculate the RMS value and jump to the second state that performs the calculation of the first summation.
 
 <pre><code>case APPRMS_ESTADO_INICIAL:
+{
+     if (appsamplingData.periodoCompleto)
+     {
+          apprmsData.indice = 0x00;
+          apprmsData.sumatorio1 = 0.0;
+          apprmsData.sumatorio2 = 0.0;
+          apprmsData.puntero = (appsamplingData.punteroABuffer == 0x01)? 0 : 1;
+          appsamplingData.periodoCompleto = false;
+          apprmsData.state = APPRMS_ESTADO_SUMATORIO_1;
+      }
+     break;
+}</code></pre>
+
+The first summation is to add each item squared in the buffer.
+This summation is done once per state, which means that it does not take up the CPU.
+
+Once this summation is finished, it is multiplied by m squared, (m is the slope indicated in literal x of the RMS calculation)
+
+<pre><code>case APPRMS_ESTADO_SUMATORIO_1: // sumatorio(x^2)
         {
-            if (appsamplingData.periodoCompleto)
+            if (apprmsData.indice < appsamplingData.estructuraADC[apprmsData.puntero].muestra)
             {
-                //apprmsData.retardo = CORETIMER_CounterGet();
+                apprmsData.sumatorio1 += powf((float)(appsamplingData.estructuraADC[apprmsData.puntero].bufferADC[apprmsData.indice]),2);
+                apprmsData.indice++;
+            }
+            else
+            {
                 apprmsData.indice = 0x00;
-                apprmsData.sumatorio1 = 0.0;
-                apprmsData.sumatorio2 = 0.0;
-                apprmsData.puntero = (appsamplingData.punteroABuffer == 0x01)? 0 : 1;
-                appsamplingData.periodoCompleto = false;
-                apprmsData.state = APPRMS_ESTADO_SUMATORIO_1;
+                apprmsData.sumatorio1 = 0.34399*apprmsData.sumatorio1; // m^2* sumatorio1
+                apprmsData.state = APPRMS_ESTADO_SUMATORIO_2;
             }
             break;
         }</code></pre>
