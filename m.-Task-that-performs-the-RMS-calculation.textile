@@ -1,0 +1,63 @@
+This task has 4 states, one initial, two summations, one to calculate the square root and one of rest or laziness.
+
+<pre><code>typedef enum
+{
+    /* Application's state machine's initial state. */
+    APPRMS_ESTADO_INICIAL=0,
+    APPRMS_ESTADO_SUMATORIO_1,
+    /* TODO: Define states used by the application state machine. */
+    APPRMS_ESTADO_SUMATORIO_2,
+    APPRMS_ESTADO_EXTRAER_RAIZ_CUADRADA,         
+    APPRMS_ESTADO_IDLE        
+} APPRMS_STATES;</code></pre>
+
+It is divided in this way to avoid a complete appropriation of the CPU when performing calculations.
+
+<pre><code>typedef struct
+{
+    /* The application's current state */
+    APPRMS_STATES state; //state machine
+    /* TODO: Define any additional data used by the application. */
+    float sumatorio1; //Result of summation 1
+    float sumatorio2; //Result of summation 2
+    unsigned char indice; //Used to perform a non-preemptive for loop
+    unsigned char puntero; // Allows me to select between the two buffers that store ADC information
+    //unsigned int retardo; //variable for asynchronous delays
+} APPRMS_DATA;</code></pre>
+
+In the initial state, if the working mode is frequency meter, the task goes to sleep, otherwise the RMS calculation is performed.
+
+<pre><code>void APPRMS_Initialize ( void )
+{
+    if (apppulsadorData.medirFrecuencia)
+    {
+       apprmsData.state = APPRMS_ESTADO_IDLE;
+    }
+    else
+    {
+        /* Place the App state machine in its initial state. */
+        apprmsData.state = APPRMS_ESTADO_INICIAL;
+        /* TODO: Initialize your application's state machine and other
+        * parameters.
+        */
+    }
+}</code></pre>
+
+In the first state, we wait for a period of the AC signal to have been sampled, if so, we initialize the variables, select the buffer that will calculate the RMS value and jump to the second state that performs the calculation of the first summation.
+
+<pre><code>case APPRMS_ESTADO_INICIAL:
+        {
+            if (appsamplingData.periodoCompleto)
+            {
+                //apprmsData.retardo = CORETIMER_CounterGet();
+                apprmsData.indice = 0x00;
+                apprmsData.sumatorio1 = 0.0;
+                apprmsData.sumatorio2 = 0.0;
+                apprmsData.puntero = (appsamplingData.punteroABuffer == 0x01)? 0 : 1;
+                appsamplingData.periodoCompleto = false;
+                apprmsData.state = APPRMS_ESTADO_SUMATORIO_1;
+            }
+            break;
+        }</code></pre>
+
+
