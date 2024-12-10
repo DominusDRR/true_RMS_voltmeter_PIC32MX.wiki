@@ -21,7 +21,9 @@ Being a common anode display, the values ​​to be represented by each digit w
 
 I can make a function to return each value based on a variable in one statement, but I prefer to use an array in flash memory. This array will be in the c file of the assignment.
 
-!https://pbs.twimg.com/media/Fx87YUyXsAYDGFK?format=png&name=900x900!
+<pre><code>//                                          0     1    2    3    4    5   6    7    8   9     0.   1.   2.    3.   4.   5.   6.   7.   8.   9. 
+const unsigned char digitoDisplay[0x14] = {0xC0,0xF9,0xA4,0xB0,0x99,0x92,0x82,0xF8,0x80,0x98,0x40,0x79,0x24,0x30,0x19,0x12,0x02,0x78,0x00,0x18};</code></pre>
+*Note that from the tenth digit onwards, numbers from 0 to 9 are represented again but with a decimal point. This implies that if you want to represent a number with a decimal point, you must add 10. For example, if you want to represent 7, the corresponding symbol would be from position 17.*
 
 Port B is not 8 bits, meaning that what is going to be written to it must be masked so as not to alter bit 8, bit 9, etc. of that port.
 
