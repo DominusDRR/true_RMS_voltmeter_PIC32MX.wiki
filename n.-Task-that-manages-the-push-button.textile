@@ -40,13 +40,13 @@ In the initial state, the ytask is obviously initialized with the first state, a
 
 In the first state of the task, it waits for the button to be pressed and for the task that controls the buzzer to be at rest or in a higher state.
 
-If so, the cambiarProceso function is called, which will change the operating states of the device, then the instantaneous value of the central timer is captured and the next state of the task is passed on.
+If so, medirFrecuencia switches state, that is, if it is true, it changes to false and vice versa, next the cambiarProceso function is called, which will change the operating states of the device, then the instantaneous value of the central timer is captured and the next state of the task is passed on.
 
 <pre><code>case APPPULSADOR_ESTADO_INICIAL:
 {
-    if (false == PULSANTE_Get() && appbuzzerData.state >= APPBUZZER_ESTADO_REPOSO) // espero a que el pulsante sea presionado
+    if (false == PULSANTE_Get() && appbuzzerData.state >= APPBUZZER_ESTADO_REPOSO) // I wait for the button to be pressed
     {
-        apppulsadorData.medirFrecuencia = !apppulsadorData.medirFrecuencia; // cambio el estado de la variable booleana
+        apppulsadorData.medirFrecuencia = !apppulsadorData.medirFrecuencia; //change the state of the boolean variable
         cambiarProceso();
         apppulsadorData.retardo = CORETIMER_CounterGet();
         apppulsadorData.state = APPPULSADOR_ESTADO_ELIMINAR_REBOTE;
