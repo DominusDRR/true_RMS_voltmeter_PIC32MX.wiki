@@ -1,0 +1,40 @@
+The task that manages the pulsed pulses performs two actions, switching between the two operating modes, voltmeter and frequency meter; and eliminates the mechanical bounce.
+
+The task has 3 states, the initial one, the one that eliminates the bounce and the last one that waits for the button to return to 1, if the user keeps it pressed.
+
+<pre><code>typedef enum
+{
+    /* Application's state machine's initial state. */
+    APPPULSADOR_ESTADO_INICIAL=0,
+    APPPULSADOR_ESTADO_ELIMINAR_REBOTE,
+    /* TODO: Define states used by the application state machine. */
+    APPPULSADOR_ESTADO_ESPERAR_PULSADOR_REGRESE_A_1,
+} APPPULSADOR_STATES;
+</code></pre>
+
+The data structure, apart from the state variable, has a flag that is used to determine the operating mode (voltmeter or frequency meter) and another 32-bit variable to be used to generate asynchronous delays.
+
+<pre><code>typedef struct
+{
+    /* The application's current state */
+    APPPULSADOR_STATES state;
+    /* TODO: Define any additional data used by the application. */
+    bool medirFrecuencia;
+    int retardo;
+} APPPULSADOR_DATA;
+</code></pre>
+
+In the initial state, the ytask is obviously initialized with the first state, and by default, the operation mode is voltmeter, that is, the medirFrecuencia flag is false.
+
+
+<pre><code>void APPPULSADOR_Initialize ( void )
+{
+    /* Place the App state machine in its initial state. */
+    apppulsadorData.state = APPPULSADOR_ESTADO_INICIAL;
+    /* TODO: Initialize your application's state machine and other
+     * parameters.
+     */
+    apppulsadorData.medirFrecuencia = false; // voltmeter mode
+}</code></pre>
+
+
