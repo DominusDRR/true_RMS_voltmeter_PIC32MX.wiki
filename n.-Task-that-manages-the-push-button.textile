@@ -74,7 +74,7 @@ After that delay, it is verified that the user has released the button to return
 {
    if ((CORETIMER_CounterGet() - apppulsadorData.retardo) > _200ms) 
    {
-      if (false == PULSANTE_Get()) // el usuario sigue presionando el pulsante
+      if (false == PULSANTE_Get()) // the user continues to press the button
       {
          apppulsadorData.state = APPPULSADOR_ESTADO_ESPERAR_PULSADOR_REGRESE_A_1;
       }
