@@ -354,7 +354,7 @@ The function that changes the buzzer task's sleep time would be as follows:
 
 This function should be called when the RMS value is calculated, and I have put it when the value on the displays is going to be modified:
 
-<pre><code>https://pbs.twimg.com/media/GBPBXhmXsAAU__I?format=png&name=900x900</code></pre>
+!https://pbs.twimg.com/media/GBPBXhmXsAAU__I?format=png&name=900x900!
 
 
 
