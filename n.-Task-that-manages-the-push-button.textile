@@ -55,5 +55,41 @@ If so, medirFrecuencia switches state, that is, if it is true, it changes to fal
 }</code></pre>
 
 
+The debounce state waits for 200ms with an asynchronous delay before continuing.
 
+The 200ms value is empirical, and it works very well for me.
 
+After that delay, it is verified that the user has released the button to return to the initial state, otherwise, to the state where it waits for the user to stop pressing the button.
+
+<pre><code> case APPPULSADOR_ESTADO_ELIMINAR_REBOTE:
+{
+   if ((CORETIMER_CounterGet() - apppulsadorData.retardo) > _200ms) 
+   {
+      if (false == PULSANTE_Get()) // el usuario sigue presionando el pulsante
+      {
+         apppulsadorData.state = APPPULSADOR_ESTADO_ESPERAR_PULSADOR_REGRESE_A_1;
+      }
+      else
+      {
+         apppulsadorData.state = APPPULSADOR_ESTADO_INICIAL; // returns to wait for another keystroke
+      }
+    }
+    break;
+ }</code></pre>
+
+In the state that waits for the user to release the button, that is, it is set to true.
+
+Once the user releases the button, the state that eliminates the mechanical bounce is returned to.
+
+<pre><code>
+case APPPULSADOR_ESTADO_ESPERAR_PULSADOR_REGRESE_A_1:
+{
+    if (PULSANTE_Get()) // espera hasta que pulsante regrese a 1 lógico
+    {
+       apppulsadorData.retardo = CORETIMER_CounterGet();
+       apppulsadorData.state = APPPULSADOR_ESTADO_ELIMINAR_REBOTE;
+    }
+    break;
+}
+/* The default state should never be executed. */
+default: break; /* TODO: Handle error in application's state machine. */</code></pre>
