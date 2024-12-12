@@ -198,6 +198,166 @@ By doing this, the melody sounded as it should.
 
 "Test 2":https://www.youtube.com/watch?v=JiKf7lXYXPU
 
+This task also activates an acoustic signal to inform if there is an overvoltage or an undervoltage, the levels for these levels are as follows:
+
+
+<pre><code>#define maximoVoltaje       127.00
+#define minimoVoltaje       110.00 
+#define maximaFrecuencia    60.50
+#define minimaFrecuencia    59.50</code></pre>
+
+For an over-voltage, I want to make three audio pulses of 100 ms duration. Between each pulse there will be 200 ms, and before generating the three pulses again, I expect about 700 ms, something similar to this image which is not to scale.
+
+!https://pbs.twimg.com/media/GBGE-uuXYAABFHI?format=png&name=900x900!
+
+
+For an undervoltage, I think it will be a 100ms pulse, and between the next one, it will be about 700ms.
+
+!https://pbs.twimg.com/media/GBGFUxwWsAA9YmY?format=png&name=small!
+
+I have created three more states, one that waits for the high tone, another that waits for the low tone and the third that waits for 700 ms to repeat the process again:
+
+<pre><code>typedef enum
+{
+    /* Application's state machine's initial state. */
+    APPBUZZER_ESTADO_INICIAL=0,
+    APPBUZZER_ESTADO_REPOSO,
+    /* TODO: Define states used by the application state machine. */
+    APPBUZZER_ESTADO_PULSO_EN_ALTO,
+    APPBUZZER_ESTADO_PULSO_EN_BAJO,
+    APPBUZZER_ESTADO_PULSO_EN_SILENCIO
+} APPBUZZER_STATES;</code></pre>
+
+
+The task must be forced to change to the APPBUZZER_STATE_PULSE_ON_HIGH state, previously, the buzzer must be activated and the instantaneous value of the Core Timer must be captured to generate a 100ms delay.
+
+This state would be like this:
+
+<pre><code> case APPBUZZER_ESTADO_PULSO_EN_ALTO:
+{
+  if ((CORETIMER_CounterGet() - appbuzzerData.retardo) > _100ms)
+  {
+    OCMP1_Disable();
+    appbuzzerData.retardo = CORETIMER_CounterGet();
+    appbuzzerData.state = APPBUZZER_ESTADO_PULSO_EN_BAJO;
+  }
+  break;
+}</code></pre>
+
+Once the 100ms have elapsed, the buzzer is deactivated, an instantaneous value is captured again from the central timer for the next delay and the task status is changed to APPBUZZER_PULSE_STATE_IN_LOW.
+
+The task data structure must have 3 additional data, an unsigned integer variable to capture the instantaneous value of the central timer, a variable where the number of desired audio pulses to be generated is written, and another that counts them,
+
+<pre><code>typedef struct
+{
+    /* The application's current state */
+    APPBUZZER_STATES state;
+    /* TODO: Define any additional data used by the application. */
+    unsigned char PunteroMusica;
+    unsigned int retardo;
+    unsigned char numeroPulsos; // number of pulses.
+    unsigned char contadorPulsos; //pulse counter
+} APPBUZZER_DATA;</code></pre>
+
+The APPBUZZER_STATE_PULSE_IN_LOW state will be as follows, where 200ms is expected:
+
+<pre><code>case APPBUZZER_ESTADO_PULSO_EN_BAJO:
+{
+     if ((CORETIMER_CounterGet() - appbuzzerData.retardo) > _200ms)
+     {
+         appbuzzerData.contadorPulsos--;
+         if (appbuzzerData.contadorPulsos)
+         {
+             OCMP1_Enable();
+             appbuzzerData.state = APPBUZZER_ESTADO_PULSO_EN_ALTO;
+         }
+         else
+         {
+             appbuzzerData.state = APPBUZZER_ESTADO_PULSO_EN_SILENCIO;
+         }
+         appbuzzerData.retardo = CORETIMER_CounterGet();
+    }
+    break;
+</code></pre>
+
+
+When 200 ms have passed, the variable pulse_counter is decremented. If it is still greater than zero (if (appbuzzerData. pulse_counter)), the buzzer is activated again and the task changes back to the APPBUZZER_PULSE_STATE_ON_HIGH state.
+
+If it is zero (else), the task changes back to the APPBUZZER_PULSE_STATE_ON_SILENCE state.
+
+This case does not end without first capturing the value that the Core Timer has at that moment.
+
+In the APPBUZZER_PULSE_STATE_ON_SILENCE state, 500 ms are expected, which added to the previous 200, would give 700 ms.
+
+<pre><code>case APPBUZZER_ESTADO_PULSO_EN_SILENCIO:
+ {
+     if ((CORETIMER_CounterGet() - appbuzzerData.retardo) > _500ms)
+     {
+           appbuzzerData.contadorPulsos = appbuzzerData.numeroPulsos;
+           appbuzzerData.retardo = CORETIMER_CounterGet();
+           OCMP1_Enable();
+           appbuzzerData.state = APPBUZZER_ESTADO_PULSO_EN_ALTO;
+     }
+     break;
+}</code></pre>
+
+After the delay, the value of the variable pulse_counter is restored using pulse_number, the value of the Core Timer is captured again, the buzzer is activated and the state APPBUZZER_PULSE_STATE_ON_HIGH is returned to.
+
+The function that changes the buzzer task's sleep time would be as follows:
+
+<pre><code>void analizarNivelVoltaje(float voltajeRMS)
+{
+    if (appbuzzerData.state > APPBUZZER_ESTADO_INICIAL)
+    {
+        float valorMaximo;
+        float valorMinimo;
+        if (apppulsadorData.medirFrecuencia)
+        {
+            valorMaximo = maximaFrecuencia;
+            valorMinimo = minimaFrecuencia;
+        }
+        else
+        {
+            valorMaximo = maximoVoltaje;
+            valorMinimo = minimoVoltaje;
+        }
+        if (voltajeRMS > valorMaximo)
+        {
+            if (0x03 == appbuzzerData.numeroPulsos) // Overvoltage alarm is now present
+            {
+                return;
+            }
+            appbuzzerData.numeroPulsos = 0x03;
+        }
+        else if (voltajeRMS < valorMinimo)
+        {
+            if (0x01 == appbuzzerData.numeroPulsos) // Undervoltage alarm is now present
+            {
+                return;
+            }
+            appbuzzerData.numeroPulsos = 0x01;
+        }
+        else
+        {
+            appbuzzerData.numeroPulsos = 0x00;
+            OCMP1_Disable();//apago el PWM
+            appbuzzerData.state = APPBUZZER_ESTADO_REPOSO;
+            return;
+        }
+        appbuzzerData.contadorPulsos = appbuzzerData.numeroPulsos;
+        appbuzzerData.retardo = CORETIMER_CounterGet();
+        actualizarFrecuenciaPWM(cHH);
+        OCMP1_Enable();
+        appbuzzerData.state = APPBUZZER_ESTADO_PULSO_EN_ALTO;
+    }
+}</code></pre>
+
+This function should be called when the RMS value is calculated, and I have put it when the value on the displays is going to be modified:
+
+<pre><code>https://pbs.twimg.com/media/GBPBXhmXsAAU__I?format=png&name=900x900</code></pre>
+
+
+
 
 
 
