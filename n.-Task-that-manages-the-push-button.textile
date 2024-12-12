@@ -54,6 +54,15 @@ If so, medirFrecuencia switches state, that is, if it is true, it changes to fal
      break;
 }</code></pre>
 
+The cambiarProceso function restarts the tasks that perform ADC sampling and RMS calculation.
+
+<pre><code>void cambiarProceso(void)
+{
+    APPSAMPLING_Initialize();   // Reinicio la tarea de muestreo
+    APPRMS_Initialize();        // Reinicio la tarea que calcula el valor RMS
+}
+</code></pre>
+
 
 The debounce state waits for 200ms with an asynchronous delay before continuing.
 
