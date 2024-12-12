@@ -58,8 +58,8 @@ The cambiarProceso function restarts the tasks that perform ADC sampling and RMS
 
 <pre><code>void cambiarProceso(void)
 {
-    APPSAMPLING_Initialize();   // Reinicio la tarea de muestreo
-    APPRMS_Initialize();        // Reinicio la tarea que calcula el valor RMS
+    APPSAMPLING_Initialize();   // Restart the sampling task
+    APPRMS_Initialize();        // I restart the task that calculates the RMS value
 }
 </code></pre>
 
