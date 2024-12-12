@@ -84,7 +84,7 @@ Once the user releases the button, the state that eliminates the mechanical boun
 <pre><code>
 case APPPULSADOR_ESTADO_ESPERAR_PULSADOR_REGRESE_A_1:
 {
-    if (PULSANTE_Get()) // espera hasta que pulsante regrese a 1 lógico
+    if (PULSANTE_Get()) // wait until the pulse returns to logic 1
     {
        apppulsadorData.retardo = CORETIMER_CounterGet();
        apppulsadorData.state = APPPULSADOR_ESTADO_ELIMINAR_REBOTE;
