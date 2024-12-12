@@ -24,7 +24,7 @@ The data structure, apart from the state variable, has a flag that is used to de
 } APPPULSADOR_DATA;
 </code></pre>
 
-In the initial state, the ytask is obviously initialized with the first state, and by default, the operation mode is voltmeter, that is, the medirFrecuencia flag is false.
+In the initial state, the task is obviously initialized with the first state, and by default, the operation mode is voltmeter, that is, the medirFrecuencia flag is false.
 
 
 <pre><code>void APPPULSADOR_Initialize ( void )
